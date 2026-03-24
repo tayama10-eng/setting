@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>セッティング診断ページ</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #11182d;
+      --panel-2: #17213d;
+      --line: #283558;
+      --text: #f3f6ff;
+      --muted: #a5b0cf;
+      --accent: #5aa4ff;
+      --accent-2: #7f5cff;
+      --good: #17c964;
+      --warn: #f5a524;
+      --danger: #f31260;
+      --shadow: 0 16px 40px rgba(0,0,0,.28);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(90,164,255,.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(127,92,255,.14), transparent 26%),
+        linear-gradient(180deg, #0b1020 0%, #0d1224 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(90,164,255,.14), rgba(127,92,255,.12));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.1;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14px, 2.5vw, 17px);
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: rgba(17,24,45,.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 18px 0 10px;
+      letter-spacing: .04em;
+    }
+
+    .option-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .option-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(90,164,255,.6);
+    }
+
+    .option-btn.active {
+      background: linear-gradient(135deg, rgba(90,164,255,.26), rgba(127,92,255,.22));
+      border-color: rgba(90,164,255,.75);
+      box-shadow: 0 0 0 1px rgba(90,164,255,.35) inset;
+    }
+
+    .preset-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      margin-top: 18px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--line);
+      background: #101935;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: .18s ease;
+      line-height: 1.35;
+      min-height: 78px;
+    }
+
+    .preset-btn strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .preset-btn span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .preset-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(90,164,255,.6);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .ghost, .primary {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--text);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      border: none;
+    }
+
+    .result-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(90,164,255,.12);
+      border: 1px solid rgba(90,164,255,.28);
+      color: #dfe9ff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .empty {
+      padding: 24px;
+      border: 1px dashed rgba(165,176,207,.28);
+      border-radius: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      background: rgba(255,255,255,.02);
+    }
+
+    .section {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+
+    .section h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.good { background: var(--good); }
+    .dot.warn { background: var(--warn); }
+    .dot.danger { background: var(--danger); }
+
+    .item {
+      padding: 14px 0;
+      border-top: 1px solid rgba(226,229,235,.08);
+    }
+
+    .item:first-child { border-top: 0; padding-top: 0; }
+    .item:last-child { padding-bottom: 0; }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      background: rgba(255,255,255,.06);
+      color: #d8e2ff;
+    }
+
+    .item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .foot {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #dce8ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>セッティング症状診断</h1>
+      <p class="lead">
+        「アンダーステア / オーバーステア」と「進入 / 中間 / 出口」を選ぶだけで、
+        対応する変更候補をまとめて表示するシンプルなページです。<br>
+        API不要、ローカルデータのみで動く想定です。
+      </p>
+    </section>
+
+    <div class="grid">
+      <aside class="panel">
+        <h2>条件を選択</h2>
+
+        <span class="label">症状</span>
+        <div class="option-grid" id="symptomButtons">
+          <button class="option-btn" data-group="symptom" data-value="understeer">アンダーステア</button>
+          <button class="option-btn" data-group="symptom" data-value="oversteer">オーバーステア</button>
+        </div>
+
+        <span class="label">発生場所</span>
+        <div class="option-grid" id="phaseButtons">
+          <button class="option-btn" data-group="phase" data-value="entry">進入</button>
+          <button class="option-btn" data-group="phase" data-value="mid">中間</button>
+          <button class="option-btn" data-group="phase" data-value="exit">出口</button>
+        </div>
+
+        <span class="label">クイック選択</span>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="understeer|entry">
+            <strong>進入アンダー</strong>
+            <span>ブレーキング〜ターンインで曲がらない</span>
+          </button>
+          <button class="preset-btn" data-preset="understeer|mid">
+            <strong>中間アンダー</strong>
+            <span>旋回中にフロントが逃げる</span>
+          </button>
+          <button class="preset-btn" data-preset="understeer|exit">
+            <strong>出口アンダー</strong>
+            <span>アクセルで外へ膨らむ</span>
+          </button>
+          <button class="preset-btn" data-preset="oversteer|entry">
+            <strong>進入オーバー</strong>
+            <span>減速でリアが不安定</span>
+          </button>
+          <button class="preset-btn" data-preset="oversteer|mid">
+            <strong>中間オーバー</strong>
+            <span>旋回中にリアが出る</span>
+          </button>
+          <button class="preset-btn" data-preset="oversteer|exit">
+            <strong>出口オーバー</strong>
+            <span>立ち上がりでトラクション不足</span>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="diagnoseBtn">変更項目を表示</button>
+          <button class="ghost" id="resetBtn">リセット</button>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="result-head">
+          <h2 style="margin:0;">出力結果</h2>
+          <span class="pill" id="statePill" style="display:none;"></span>
+        </div>
+
+        <div id="resultArea" class="empty">
+          左側で症状と発生場所を選択してください。<br>
+          例：<span class="mono">アンダーステア × 進入</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      understeer: {
+        entry: {
+          label: '進入アンダーステア',
+          priority: [
+            {
+              title: 'オフスロットルデフを下げる',
+              change: '回頭性を上げる',
+              note: 'ブレーキを残した状態で曲がりやすくする定番。下げすぎると進入でリアが不安定になりやすい。'
+            },
+            {
+              title: 'ブレーキバイアスを少し後ろへ',
+              change: '前荷重を使って曲げやすくする',
+              note: '前寄りすぎると止まりやすい反面、向きが変わりにくい。後ろに寄せすぎるとリアロックに注意。'
+            },
+            {
+              title: 'フロントウイングを増やす',
+              change: 'ターンイン時のフロント反応を増やす',
+              note: '特に中高速寄りコーナーで効きやすい。低速主体の車では効果が限定的な場合もある。'
+            }
+          ],
+          secondary: [
+            {
+              title: 'フロントARBを柔らかくする',
+              change: 'フロントの機械グリップを増やす',
+              note: '低〜中速で曲がりやすくなりやすい。応答は少し穏やかになる。'
+            },
+            {
+              title: 'リアARBを硬くする',
+              change: '回頭性を作る',
+              note: '効きは分かりやすいが、やりすぎると中間〜出口でオーバーに振れやすい。'
+            },
+            {
+              title: 'フロント車高を下げる / リア車高を少し上げる',
+              change: '前寄りの姿勢を作る',
+              note: '空力車では効きやすい。底打ちや高速不安定が出ないか要確認。'
+            }
+          ],
+          caution: [
+            'まずは1項目ずつ小さく変更する。',
+            '進入だけでなく中間・出口まで悪化していないか確認する。'
+          ]
+        },
+        mid: {
+          label: '中間アンダーステア',
+          priority: [
+            {
+              title: 'フロントウイングを増やす',
+              change: '旋回中のフロント荷重感を増やす',
+              note: '高速コーナーほど影響が出やすい。直線抵抗とのバランスは要確認。'
+            },
+            {
+              title: 'フロントARBを柔らかくする',
+              change: 'フロントの接地性を上げる',
+              note: '旋回中にフロントが逃げる感覚を和らげやすい。'
+            },
+            {
+              title: 'リアARBを硬くする',
+              change: '旋回中の向きを出す',
+              note: '効きが大きい分、出口側の安定を失いやすい。'
+            }
+          ],
+          secondary: [
+            {
+              title: 'フロントスプリングを少し柔らかくする',
+              change: '機械グリップを増やす',
+              note: '荒れた路面や低速コーナーでは効果的。応答は少し鈍ることがある。'
+            },
+            {
+              title: 'リアスプリングを少し硬くする',
+              change: '回頭を補う',
+              note: 'やりすぎるとトラクションや縁石対応が悪化しやすい。'
+            },
+            {
+              title: 'タイヤ内圧・温度を確認する',
+              change: '接地不足の原因切り分け',
+              note: 'フロントだけ熱すぎる、または圧が合っていない場合、セット以外が主因のこともある。'
+            }
+          ],
+          caution: [
+            '中間アンダーはドライビング由来の可能性も大きい。進入速度過多も要確認。',
+            'ウイング変更とARB変更を同時に大きく行うと原因が分かりにくい。'
+          ]
+        },
+        exit: {
+          label: '出口アンダーステア',
+          priority: [
+            {
+              title: 'オンスロットルデフを下げる',
+              change: '立ち上がりで回りやすくする',
+              note: 'アクセルオンで外へ膨らむ症状に有効。下げすぎるとトラクションが荒れやすい。'
+            },
+            {
+              title: 'リアARBを柔らかくする',
+              change: '出口トラクションを増やす',
+              note: '駆動をかけた時のリア接地を助けやすい。'
+            },
+            {
+              title: 'リアスプリングを少し柔らかくする',
+              change: '加速時のリアグリップを増やす',
+              note: '特に低速立ち上がりで効きやすい。'
+            }
+          ],
+          secondary: [
+            {
+              title: 'フロントウイングを少し増やす',
+              change: '出口までフロントの残りを増やす',
+              note: '高速寄りコーナーの出口では効果あり。低速だと差が小さいこともある。'
+            },
+            {
+              title: 'リア車高を少し下げる',
+              change: '安定寄りにする',
+              note: '空力姿勢が変わるので全体バランスに注意。'
+            },
+            {
+              title: '短すぎるギア比を見直す',
+              change: '立ち上がりで過剰に駆動を掛けない',
+              note: 'トルクが強すぎて膨らんでいる場合に有効。'
+            }
+          ],
+          caution: [
+            '出口アンダーはアクセルの早踏みでも起きる。セット変更前に入力も確認。',
+            'オンデフ変更は出口オーバーにも影響するため、前後比較が必要。'
+          ]
+        }
+      },
+      oversteer: {
+        entry: {
+          label: '進入オーバーステア',
+          priority: [
+            {
+              title: 'ブレーキバイアスを少し前へ',
+              change: '減速時のリア不安定を抑える',
+              note: 'まず最初に試しやすい定番。前寄りすぎると今度は進入アンダーに寄る。'
+            },
+            {
+              title: 'オフスロットルデフを上げる',
+              change: '進入時のリア安定を増やす',
+              note: '減速ターンインでリアが回り込みすぎる時に有効。上げすぎると曲がらなくなる。'
+            },
+            {
+              title: 'リアトーインを増やす',
+              change: 'リアの直進安定性を増やす',
+              note: '効きは分かりやすいが、抵抗増や応答の鈍さも出る。'
+            }
+          ],
+          secondary: [
+            {
+              title: 'リアARBを柔らかくする',
+              change: 'リアの接地性を増やす',
+              note: '中間〜出口までまとめて安定側に振りやすい。'
+            },
+            {
+              title: 'リアスプリングを少し柔らかくする',
+              change: '減速時のリアグリップを補う',
+              note: '縁石や荒れた路面での安定感にも効きやすい。'
+            },
+            {
+              title: 'リア車高を少し下げる',
+              change: 'リア安定寄りの姿勢にする',
+              note: '空力車では全体バランスが変わるためセット全体で見る。'
+            }
+          ],
+          caution: [
+            '進入オーバーはシフトダウンやブレーキリリースでも起きる。運転要素も確認。',
+            '複数の安定化変更を同時に入れると曲がらない車になりやすい。'
+          ]
+        },
+        mid: {
+          label: '中間オーバーステア',
+          priority: [
+            {
+              title: 'リアウイングを増やす',
+              change: '旋回中のリア荷重を増やす',
+              note: '特に高速コーナーで効果が出やすい。直線速度は落ちやすい。'
+            },
+            {
+              title: 'リアARBを柔らかくする',
+              change: 'リアの機械グリップを増やす',
+              note: '中間でリアが出る症状に対して分かりやすい。'
+            },
+            {
+              title: 'フロントARBを硬くする',
+              change: '前を少し抑えて全体バランスを戻す',
+              note: '過敏な初期反応を抑えたい時にも使いやすい。'
+            }
+          ],
+          secondary: [
+            {
+              title: 'リアスプリングを少し柔らかくする',
+              change: '旋回中の接地性を増やす',
+              note: '機械グリップ不足が主因なら有効。'
+            },
+            {
+              title: 'フロントウイングを少し減らす',
+              change: '前の入りを抑える',
+              note: '高速域では効くが、進入アンダーを招きやすい。'
+            },
+            {
+              title: 'リア車高を少し下げる',
+              change: '後ろを安定側に寄せる',
+              note: '空力依存が強い車ほど全体への影響が大きい。'
+            }
+          ],
+          caution: [
+            '中間オーバーはタイヤ温度ピークでも起きる。連続ラップで症状が強まるか要確認。',
+            'ウイングで直しすぎると他区間の遅さにつながりやすい。'
+          ]
+        },
+        exit: {
+          label: '出口オーバーステア',
+          priority: [
+            {
+              title: 'オンスロットルデフを上げる',
+              change: '立ち上がりのリア安定を増やす',
+              note: 'アクセルオンでの左右差を抑えてトラクションを安定させやすい。'
+            },
+            {
+              title: 'リアARBを柔らかくする',
+              change: '駆動時のリアグリップを増やす',
+              note: '出口で滑る症状に対して基本。'
+            },
+            {
+              title: 'リアスプリングを少し柔らかくする',
+              change: '荷重が乗った時の接地を増やす',
+              note: '縁石を使う立ち上がりでも効きやすい。'
+            }
+          ],
+          secondary: [
+            {
+              title: 'リアウイングを増やす',
+              change: '高速出口の安定を増やす',
+              note: '低速コーナーでは効きが弱いことがある。'
+            },
+            {
+              title: 'リアトーインを増やす',
+              change: 'アクセルオンでの直進安定性を増やす',
+              note: '万能寄りだが抵抗増とタイヤ負荷増には注意。'
+            },
+            {
+              title: 'ギア比を長めにする',
+              change: '立ち上がりで駆動を穏やかにする',
+              note: '低速立ち上がりでホイールスピンが強い車に有効。'
+            }
+          ],
+          caution: [
+            '出口オーバーはスロットル操作や縁石の踏み方でも大きく変わる。',
+            'オンデフを上げすぎると今度は出口アンダーが出やすい。'
+          ]
+        }
+      }
+    };
+
+    const symptomMap = {
+      understeer: 'アンダーステア',
+      oversteer: 'オーバーステア'
+    };
+
+    const phaseMap = {
+      entry: '進入',
+      mid: '中間',
+      exit: '出口'
+    };
+
+    let state = {
+      symptom: '',
+      phase: ''
+    };
+
+    const symptomButtons = [...document.querySelectorAll('[data-group="symptom"]')];
+    const phaseButtons = [...document.querySelectorAll('[data-group="phase"]')];
+    const presetButtons = [...document.querySelectorAll('[data-preset]')];
+    const resultArea = document.getElementById('resultArea');
+    const statePill = document.getElementById('statePill');
+    const diagnoseBtn = document.getElementById('diagnoseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function syncButtons() {
+      symptomButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.value === state.symptom);
+      });
+      phaseButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.value === state.phase);
+      });
+    }
+
+    function setState(symptom, phase) {
+      state.symptom = symptom;
+      state.phase = phase;
+      syncButtons();
+      render();
+    }
+
+    function sectionTemplate(title, type, items) {
+      const dotClass = type === 'good' ? 'good' : type === 'warn' ? 'warn' : 'danger';
+      return `
+        <section class="section">
+          <h3><span class="dot ${dotClass}"></span>${title}</h3>
+          ${items.map(item => typeof item === 'string'
+            ? `<div class="item"><p>${item}</p></div>`
+            : `<div class="item">
+                <div class="item-title">${item.title}</div>
+                <div class="meta">狙い：${item.change}</div>
+                <p>${item.note}</p>
+              </div>`).join('')}
+        </section>
+      `;
+    }
+
+    function render() {
+      if (!state.symptom || !state.phase) {
+        statePill.style.display = 'none';
+        resultArea.className = 'empty';
+        resultArea.innerHTML = `
+          左側で症状と発生場所を選択してください。<br>
+          例：<span class="mono">アンダーステア × 進入</span>
+        `;
+        return;
+      }
+
+      const data = DATA[state.symptom][state.phase];
+      statePill.style.display = 'inline-flex';
+      statePill.textContent = `${symptomMap[state.symptom]} × ${phaseMap[state.phase]}`;
+      resultArea.className = '';
+      resultArea.innerHTML = `
+        <div class="empty" style="padding:18px 20px; margin-bottom:14px; color:var(--text); background:rgba(90,164,255,.06); border-style:solid;">
+          <strong style="display:block; margin-bottom:6px; font-size:18px;">${data.label}</strong>
+          出力は「まず試す項目」と「次に試す項目」に分けています。必ず小さな変更幅で確認してください。
+        </div>
+        ${sectionTemplate('優先して試す変更項目', 'good', data.priority)}
+        ${sectionTemplate('次に試す変更項目', 'warn', data.secondary)}
+        ${sectionTemplate('確認ポイント / 注意点', 'danger', data.caution)}
+        <div class="foot">
+          このページは汎用的な対応表です。実車種・タイヤ・路面・空力依存度によって効き方は変わります。<br>
+          F1系・GT系・フォーミュラ系で出し分けたくなったら、同じ構造のままデータだけ増やせます。
+        </div>
+      `;
+    }
+
+    symptomButtons.forEach(btn => {
+      btn.addEventListener('click', () => setState(btn.dataset.value, state.phase));
+    });
+
+    phaseButtons.forEach(btn => {
+      btn.addEventListener('click', () => setState(state.symptom, btn.dataset.value));
+    });
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [symptom, phase] = btn.dataset.preset.split('|');
+        setState(symptom, phase);
+      });
+    });
+
+    diagnoseBtn.addEventListener('click', render);
+    resetBtn.addEventListener('click', () => {
+      state = { symptom: '', phase: '' };
+      syncButtons();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
